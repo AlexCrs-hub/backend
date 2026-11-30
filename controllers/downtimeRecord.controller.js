@@ -5,6 +5,7 @@ const MachineRuntimeState = require('../models/machineRuntimeState.model');
 const { getDateRange } = require('../services/metrics.service');
 const {
     DOWNTIME_REASONS,
+    DOWNTIME_COMMENT_MAX_LENGTH,
     DOWNTIME_TYPES,
     DOWNTIME_MIN_REPORTABLE_MS,
     DOWNTIME_REPORT_WINDOW_HOURS,
@@ -56,6 +57,7 @@ const toRecordDto = (r) => ({
     durationMs: r.durationMs,
     downtimeType: r.downtimeType,
     reason: r.reason,
+    comment: r.comment ?? null,
     reasonRecorded: r.reasonRecorded
 });
 
@@ -63,9 +65,16 @@ exports.updateReason = async (req, res) => {
     try{
         const { id } = req.params;
         const { reason, downtimeType } = req.body;
+        const comment = typeof req.body.comment === 'string' ? req.body.comment.trim() : '';
 
         if (!Object.values(DOWNTIME_REASONS).includes(reason)) {
-            return res.status(400).json({ message: 'Invalid downtime reason' });
+            return res.status(400).json({ message: 'Invalid machine status' });
+        }
+        if (reason === DOWNTIME_REASONS.OTHER && !comment) {
+            return res.status(400).json({ message: 'A comment is required for a custom status' });
+        }
+        if (comment.length > DOWNTIME_COMMENT_MAX_LENGTH) {
+            return res.status(400).json({ message: `Comment must be at most ${DOWNTIME_COMMENT_MAX_LENGTH} characters` });
         }
         if (downtimeType && !Object.values(DOWNTIME_TYPES).includes(downtimeType)) {
             return res.status(400).json({ message: 'Invalid downtime type' });
@@ -75,10 +84,11 @@ exports.updateReason = async (req, res) => {
             id,
             {
                 reason,
+                comment: comment || null,
                 downtimeType: downtimeType || DOWNTIME_TYPES.UNPLANNED,
                 reasonRecorded: true
             },
-            { new: true }
+            { new: true, runValidators: true }
         );
 
         if(!record)
