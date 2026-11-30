@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Machine = require('../models/machine.model');
 const Line = require('../models/line.model');
 let converter = require('json-2-csv');
@@ -139,17 +140,51 @@ exports.getMachineByName = async (req, res) => {
     }
 };
 
+// Fields a user may change. mqttName (hardware match key), lineId and the
+// auto-computed cuttingThreshold are deliberately not editable here.
+const EDITABLE_NUMBER_FIELDS = ['maxPowerConsumption', 'downtimeThreshold'];
+
+// Builds a safe update from the request body; returns { error } on invalid input.
+const buildMachineUpdate = (body = {}) => {
+    const update = {};
+
+    if (body.name !== undefined) {
+        const name = typeof body.name === 'string' ? body.name.trim() : '';
+        if (name.length < 2) return { error: "Name must be at least 2 characters." };
+        update.name = name;
+    }
+
+    for (const field of EDITABLE_NUMBER_FIELDS) {
+        if (body[field] === undefined) continue;
+        const value = Number(body[field]);
+        if (body[field] === null || body[field] === '' || !Number.isFinite(value) || value < 0) {
+            return { error: `${field} must be a number greater than or equal to 0.` };
+        }
+        update[field] = value;
+    }
+
+    if (Object.keys(update).length === 0) return { error: "Nothing to update." };
+    return { update };
+};
+
 exports.updateMachineById = async (req, res) => {
     try {
         const { id } = req.params;
-        const updateData = req.body;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ error: "Invalid machine id." });
+        }
+
+        const { update, error } = buildMachineUpdate(req.body);
+        if (error) {
+            return res.status(400).json({ error });
+        }
 
         const machine = await Machine.findById(id);
         if (!machine) {
             return res.status(404).json({ error: "Machine not found." });
         }
 
-        const updatedMachine = await Machine.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+        const updatedMachine = await Machine.findByIdAndUpdate(id, update, { new: true, runValidators: true });
 
         res.status(200).json({
             message: "Machine updated successfully.",
