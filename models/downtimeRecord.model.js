@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
-const { PERIODS, DOWNTIME_REASONS, DOWNTIME_TYPES } = require('../utils/enums');
+const { DOWNTIME_REASONS, DOWNTIME_TYPES, DOWNTIME_COMMENT_MAX_LENGTH } = require('../utils/enums');
 
 const downtimeRecordSchema = new Schema({
     machine: {
@@ -27,17 +27,15 @@ const downtimeRecordSchema = new Schema({
     },
     reason: {
         type: String,
-        enum: [
-            DOWNTIME_REASONS.MAINTENANCE,
-            DOWNTIME_REASONS.TOOL_CHANGE,
-            DOWNTIME_REASONS.SETUP,
-            DOWNTIME_REASONS.MATERIAL_WAIT,
-            DOWNTIME_REASONS.BREAKDOWN,
-            DOWNTIME_REASONS.FAULT,
-            DOWNTIME_REASONS.MICRO_STOP,
-            DOWNTIME_REASONS.OTHER
-        ],
+        enum: Object.values(DOWNTIME_REASONS),
         default: DOWNTIME_REASONS.OTHER
+    },
+    // Operator's own description; required when reason is OTHER (custom status)
+    comment: {
+        type: String,
+        trim: true,
+        maxlength: DOWNTIME_COMMENT_MAX_LENGTH,
+        default: null
     }
 }, { timestamps: true });
 
