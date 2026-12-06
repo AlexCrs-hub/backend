@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { MACHINE_STATUSES, MACHINE_STATUS_COMMENT_MAX_LENGTH } = require('../utils/enums');
+const { MACHINE_STATUSES, LEGACY_MACHINE_STATUSES, MACHINE_STATUS_COMMENT_MAX_LENGTH } = require('../utils/enums');
 
 // A machine status logged by an operator at a point in time (no duration).
 const machineStatusEventSchema = new mongoose.Schema({
@@ -10,7 +10,7 @@ const machineStatusEventSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: Object.values(MACHINE_STATUSES),
+        enum: [...Object.values(MACHINE_STATUSES), ...LEGACY_MACHINE_STATUSES],
         required: true
     },
     // Optional operator note
