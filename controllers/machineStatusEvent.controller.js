@@ -26,9 +26,6 @@ exports.createEvent = async (req, res) => {
         if (!Object.values(MACHINE_STATUSES).includes(status)) {
             return res.status(400).json({ message: 'Invalid machine status' });
         }
-        if (status === MACHINE_STATUSES.OTHER && !comment) {
-            return res.status(400).json({ message: 'A comment is required for a custom status' });
-        }
         if (comment.length > MACHINE_STATUS_COMMENT_MAX_LENGTH) {
             return res.status(400).json({ message: `Comment must be at most ${MACHINE_STATUS_COMMENT_MAX_LENGTH} characters` });
         }

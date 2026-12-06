@@ -30,14 +30,12 @@ const DOWNTIME_REASONS = {
 const DOWNTIME_COMMENT_MAX_LENGTH = 500;
 
 // Machine status an operator logs with one click; stored as a timestamp, not a period.
-// OTHER is a custom status described in the comment.
 const MACHINE_STATUSES = {
     LOADING: 'loading',
     OFFLOADING: 'offloading',
     MACHINE_ACTIVE: 'machine_active',
     MAINTENANCE: 'maintenance',
-    MACHINE_IDLE: 'machine_idle',
-    OTHER: 'other'
+    MACHINE_IDLE: 'machine_idle'
 };
 
 const MACHINE_STATUS_COMMENT_MAX_LENGTH = 500;

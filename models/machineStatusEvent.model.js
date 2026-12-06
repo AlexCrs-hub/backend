@@ -13,7 +13,7 @@ const machineStatusEventSchema = new mongoose.Schema({
         enum: Object.values(MACHINE_STATUSES),
         required: true
     },
-    // Operator's own description; required when status is "other"
+    // Optional operator note
     comment: {
         type: String,
         trim: true,
