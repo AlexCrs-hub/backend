@@ -29,6 +29,19 @@ const DOWNTIME_REASONS = {
 
 const DOWNTIME_COMMENT_MAX_LENGTH = 500;
 
+// Machine status an operator logs with one click; stored as a timestamp, not a period.
+// OTHER is a custom status described in the comment.
+const MACHINE_STATUSES = {
+    LOADING: 'loading',
+    OFFLOADING: 'offloading',
+    MACHINE_ACTIVE: 'machine_active',
+    MAINTENANCE: 'maintenance',
+    MACHINE_IDLE: 'machine_idle',
+    OTHER: 'other'
+};
+
+const MACHINE_STATUS_COMMENT_MAX_LENGTH = 500;
+
 // Downtime shorter than this is treated as a micro-stop and is not asked to be reported
 const DOWNTIME_MIN_REPORTABLE_MS = 5 * 60 * 1000;
 
@@ -46,6 +59,8 @@ module.exports = {
     DOWNTIME_TYPES,
     DOWNTIME_REASONS,
     DOWNTIME_COMMENT_MAX_LENGTH,
+    MACHINE_STATUSES,
+    MACHINE_STATUS_COMMENT_MAX_LENGTH,
     DOWNTIME_MIN_REPORTABLE_MS,
     DOWNTIME_REPORT_WINDOW_HOURS,
     USER_ROLES
