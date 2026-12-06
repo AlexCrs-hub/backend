@@ -30,18 +30,19 @@ const DOWNTIME_REASONS = {
 const DOWNTIME_COMMENT_MAX_LENGTH = 500;
 
 // Machine status an operator logs with one click; stored as a timestamp, not a period.
-// Statuses an operator can log
+// Statuses an operator can log; "other" needs a description in the comment
 const MACHINE_STATUSES = {
     LOADING: 'loading',
     OFFLOADING: 'offloading',
     CUTTING: 'cutting',
     WAITING_FOR_BLOCKS: 'waiting_for_blocks',
     IDLE: 'idle',
-    MAINTENANCE: 'maintenance'
+    MAINTENANCE: 'maintenance',
+    OTHER: 'other'
 };
 
 // Statuses from the first version: no longer accepted, but events logged with them stay valid
-const LEGACY_MACHINE_STATUSES = ['machine_active', 'machine_idle', 'other'];
+const LEGACY_MACHINE_STATUSES = ['machine_active', 'machine_idle'];
 
 const MACHINE_STATUS_COMMENT_MAX_LENGTH = 500;
 
